@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOCX Formatter — 文书格式化</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>文书格式化</h1>
+    <p class="subtitle">上传 Word 文档，选择预设格式，一键完成排版</p>
+  </header>
+
+  <main class="layout" id="mainLayout">
+    <!-- ====== Left Panel: Controls ====== -->
+    <div class="layout-left" id="controlPanel">
+
+      <!-- Upload Area -->
+      <section class="card upload-card">
+        <label class="upload-zone" id="dropZone">
+          <input type="file" id="fileInput" accept=".docx" class="visually-hidden">
+          <div class="upload-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <p class="upload-text">拖放文件到此处，或<span class="link">点击选择</span></p>
+          <p class="upload-hint">支持 .docx 格式，最大 16 MB</p>
+          <p class="file-name" id="fileName"></p>
+        </label>
+      </section>
+
+      <!-- Presets -->
+      <section class="card presets-card">
+        <h2>选择预设</h2>
+        <div class="preset-group">
+          <label class="preset-option preset-cn">
+            <input type="radio" name="preset" value="cn" checked>
+            <span class="preset-indicator">&#9733;</span>
+            <span class="preset-text">
+              <strong>中文核心期刊格式</strong>
+              <small>宋体 10.5pt 正文 · 黑体标题 · 1.5 倍行距 · 3.17cm 左右页边距 · 两字符缩进</small>
+            </span>
+          </label>
+          <label class="preset-option">
+            <input type="radio" name="preset" value="custom">
+            <span class="preset-text">
+              <strong>自定义格式</strong>
+              <small>手动选择字体、页边距、行距、页码等</small>
+            </span>
+          </label>
+          <label class="preset-option">
+            <input type="radio" name="preset" value="none">
+            <span class="preset-text">
+              <strong>不套用预设</strong>
+              <small>仅应用下方勾选的自定义选项</small>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Custom Options -->
+      <section class="card options-card" id="customOptions">
+        <h2>自定义选项</h2>
+        <div class="options-grid">
+          <div class="option-group">
+            <label class="option-label">字体</label>
+            <select id="optFont">
+              <option value="">保持原样</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="Arial">Arial</option>
+              <option value="Calibri">Calibri</option>
+              <option value="宋体">宋体 (SimSun)</option>
+              <option value="黑体">黑体 (SimHei)</option>
+              <option value="楷体">楷体 (KaiTi)</option>
+              <option value="微软雅黑">微软雅黑</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label class="option-label">正文字号 (pt)</label>
+            <select id="optFontSize">
+              <option value="">保持原样</option>
+              <option value="9">9 (小五号)</option>
+              <option value="10.5">10.5 (五号)</option>
+              <option value="12" selected>12 (小四号)</option>
+              <option value="14">14 (四号)</option>
+              <option value="16">16 (三号)</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label class="option-label">行距</label>
+            <select id="optLineSpacing">
+              <option value="">保持原样</option>
+              <option value="1.0">单倍行距</option>
+              <option value="1.15">1.15 倍</option>
+              <option value="1.5">1.5 倍</option>
+              <option value="2.0" selected>双倍行距</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label class="option-label">纸张大小</label>
+            <select id="optPaperSize">
+              <option value="">保持原样</option>
+              <option value="A4" selected>A4</option>
+              <option value="Letter">Letter</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label class="option-label">页边距 (cm)</label>
+            <div class="margin-grid">
+              <input type="number" id="optMarginTop" placeholder="上 2.54" step="0.1" min="0.5" max="10">
+              <input type="number" id="optMarginBottom" placeholder="下 2.54" step="0.1" min="0.5" max="10">
+              <input type="number" id="optMarginLeft" placeholder="左 2.54" step="0.1" min="0.5" max="10">
+              <input type="number" id="optMarginRight" placeholder="右 2.54" step="0.1" min="0.5" max="10">
+            </div>
+          </div>
+          <div class="option-group">
+            <label class="option-label">页码位置</label>
+            <select id="optPageNumber">
+              <option value="">不设置</option>
+              <option value="bottom-center" selected>页面底部居中</option>
+              <option value="top-right">页面顶部右侧</option>
+              <option value="bottom-right">页面底部右侧</option>
+              <option value="top-center">页面顶部居中</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label class="option-label">标题字体</label>
+            <select id="optTitleFont">
+              <option value="">同正文字体</option>
+              <option value="黑体">黑体 (SimHei)</option>
+              <option value="宋体">宋体 (SimSun)</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="楷体">楷体 (KaiTi)</option>
+              <option value="微软雅黑">微软雅黑</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label class="option-label">标题字号 (pt)</label>
+            <select id="optTitleFontSize">
+              <option value="">保持原样</option>
+              <option value="14">14</option>
+              <option value="16">16</option>
+              <option value="18">18</option>
+              <option value="22">22</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label class="option-label">首行缩进 (cm)</label>
+            <select id="optIndent">
+              <option value="">保持原样</option>
+              <option value="0">无缩进</option>
+              <option value="0.74">两字符 (0.74)</option>
+              <option value="1.27">0.5 英寸 (1.27)</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label class="option-label">章节标题字体</label>
+            <select id="optHeadingFont">
+              <option value="">同正文字体</option>
+              <option value="黑体">黑体 (SimHei)</option>
+              <option value="宋体">宋体 (SimSun)</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="楷体">楷体 (KaiTi)</option>
+              <option value="微软雅黑">微软雅黑</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label class="option-label">章节标题字号 (pt)</label>
+            <select id="optHeadingFontSize">
+              <option value="">保持原样</option>
+              <option value="10.5">10.5 (五号)</option>
+              <option value="12" selected>12 (小四号)</option>
+              <option value="14">14 (四号)</option>
+              <option value="16">16 (三号)</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label class="option-label">章节标题样式</label>
+            <div class="checkbox-row">
+              <label><input type="checkbox" id="optHeadingBold" checked> 加粗</label>
+            </div>
+          </div>
+          <div class="option-group option-full">
+            <label class="option-label">页眉内容</label>
+            <input type="text" id="optHeaderText" placeholder="输入页眉文字，留空则不设置">
+          </div>
+          <div class="option-group">
+            <label class="option-label">页眉位置</label>
+            <select id="optHeaderPosition">
+              <option value="center" selected>居中</option>
+              <option value="left">居左</option>
+              <option value="right">居右</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label class="option-label">页眉样式</label>
+            <div class="checkbox-row">
+              <label><input type="checkbox" id="optHeaderRule"> 下方添加横线</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Submit -->
+      <div class="action-bar">
+        <button type="button" id="submitBtn" class="btn-primary">格式化并下载</button>
+        <span class="status" id="status"></span>
+      </div>
+    </div><!-- /.layout-left -->
+
+    <!-- ====== Right Panel: Preview ====== -->
+    <div class="layout-right" id="previewColumn" hidden>
+      <div class="preview-toolbar">
+        <h2>预览对比</h2>
+        <div class="preview-toolbar-actions">
+          <div class="preview-tabs">
+            <button type="button" class="preview-tab active" data-tab="compare">并排对比</button>
+            <button type="button" class="preview-tab" data-tab="before">格式化前</button>
+            <button type="button" class="preview-tab" data-tab="after">格式化后</button>
+          </div>
+          <button type="button" class="btn-download" id="previewDownload">下载</button>
+          <button type="button" class="btn-icon" id="previewClose" title="关闭预览">✕</button>
+        </div>
+      </div>
+
+      <div class="preview-summary" id="previewSummary"></div>
+
+      <!-- Compare View: two pages side by side -->
+      <div class="preview-stage" id="viewCompare">
+        <div class="preview-page-col">
+          <div class="page-label">格式化前</div>
+          <div class="word-page" id="beforePage"></div>
+        </div>
+        <div class="preview-page-col">
+          <div class="page-label">格式化后</div>
+          <div class="word-page" id="afterPage"></div>
+        </div>
+      </div>
+
+      <!-- Before Only -->
+      <div class="preview-stage" id="viewBefore" hidden>
+        <div class="word-page word-page--single" id="beforePageSingle"></div>
+      </div>
+
+      <!-- After Only -->
+      <div class="preview-stage" id="viewAfter" hidden>
+        <div class="word-page word-page--single" id="afterPageSingle"></div>
+      </div>
+    </div><!-- /.layout-right -->
+  </main>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay" hidden>
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <p class="loading-text" id="loadingText">正在上传文件…</p>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>仅修改格式，不改动任何文字内容</p>
+  </footer>
+</div>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>
